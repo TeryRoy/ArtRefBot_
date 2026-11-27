@@ -1,4 +1,4 @@
-ArtRefBot***REMOVED***—***REMOVED***Telegram-бот***REMOVED***для***REMOVED***художников
+ArtRefBot***REMOVED***-***REMOVED***Telegram-бот***REMOVED***для***REMOVED***художников
 
 Telegram-бот***REMOVED***для***REMOVED***получения***REMOVED***фото-референсов***REMOVED***из***REMOVED***закрытого***REMOVED***локального***REMOVED***хранилища,***REMOVED***генерации***REMOVED***изображений***REMOVED***через***REMOVED***ИИ***REMOVED***и***REMOVED***проведения***REMOVED***совместных***REMOVED***скетч-сессий.
 
