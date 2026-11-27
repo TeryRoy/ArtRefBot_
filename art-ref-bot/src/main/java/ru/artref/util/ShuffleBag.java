@@ -1,4 +1,4 @@
-package***REMOVED***ru.artref;
+package***REMOVED***ru.artref.util;
 
 import***REMOVED***java.util.ArrayList;
 import***REMOVED***java.util.Collections;

@@ -1,6 +1,8 @@
 package***REMOVED***ru.artref;
 
 import***REMOVED***org.junit.jupiter.api.Test;
+import***REMOVED***ru.artref.util.ShuffleBag;
+
 import***REMOVED***java.util.Arrays;
 import***REMOVED***java.util.HashSet;
 import***REMOVED***java.util.List;
