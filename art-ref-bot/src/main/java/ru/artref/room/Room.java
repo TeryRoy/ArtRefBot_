@@ -1,35 +1,35 @@
-package***REMOVED***ru.artref.room;
+package ru.artref.room;
 
-import***REMOVED***java.util.Collections;
-import***REMOVED***java.util.Set;
-import***REMOVED***java.util.concurrent.ConcurrentHashMap;
+import java.util.Collections;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
-public***REMOVED***class***REMOVED***Room***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***final***REMOVED***String***REMOVED***code;
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***final***REMOVED***Set<Long>***REMOVED***users***REMOVED***=***REMOVED***ConcurrentHashMap.newKeySet();
+public class Room {
+    private final String code;
+    private final Set<Long> users = ConcurrentHashMap.newKeySet();
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***Room(String***REMOVED***code,***REMOVED***long***REMOVED***creatorId)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***this.code***REMOVED***=***REMOVED***code;
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***this.users.add(creatorId);
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    public Room(String code, long creatorId) {
+        this.code = code;
+        this.users.add(creatorId);
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***String***REMOVED***getCode()***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***code;
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    public String getCode() {
+        return code;
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***void***REMOVED***add(long***REMOVED***userId)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***users.add(userId);
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    public void add(long userId) {
+        users.add(userId);
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***void***REMOVED***remove(long***REMOVED***userId)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***users.remove(userId);
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    public void remove(long userId) {
+        users.remove(userId);
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***Set<Long>***REMOVED***getUsers()***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***Collections.unmodifiableSet(users);
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    public Set<Long> getUsers() {
+        return Collections.unmodifiableSet(users);
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***boolean***REMOVED***isEmpty()***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***users.isEmpty();
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    public boolean isEmpty() {
+        return users.isEmpty();
+    }
 }

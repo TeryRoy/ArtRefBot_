@@ -1,20 +1,20 @@
-package***REMOVED***ru.artref.source;
+package ru.artref.source;
 
-import***REMOVED***org.slf4j.Logger;
-import***REMOVED***org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-public***REMOVED***abstract***REMOVED***class***REMOVED***BaseSource***REMOVED***implements***REMOVED***PhotoSource***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED***protected***REMOVED***final***REMOVED***Logger***REMOVED***log***REMOVED***=***REMOVED***LoggerFactory.getLogger(getClass());
+public abstract class BaseSource implements PhotoSource {
+    protected final Logger log = LoggerFactory.getLogger(getClass());
 
-***REMOVED******REMOVED******REMOVED******REMOVED***@Override
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***final***REMOVED***PhotoData***REMOVED***get(long***REMOVED***userId,***REMOVED***String***REMOVED***query)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(query***REMOVED***==***REMOVED***null***REMOVED***||***REMOVED***query.isBlank())***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***log.warn("Пустой***REMOVED***запрос***REMOVED***от***REMOVED***user={}",***REMOVED***userId);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***null;
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***log.info("Запрос***REMOVED***фото:***REMOVED***user={},***REMOVED***query='{}'",***REMOVED***userId,***REMOVED***query.trim());
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***fetch(userId,***REMOVED***query.trim());
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    @Override
+    public final PhotoData get(long userId, String query) {
+        if (query == null || query.isBlank()) {
+            log.warn("Пустой запрос от user={}", userId);
+            return null;
+        }
+        log.info("Запрос фото: user={}, query='{}'", userId, query.trim());
+        return fetch(userId, query.trim());
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***protected***REMOVED***abstract***REMOVED***PhotoData***REMOVED***fetch(long***REMOVED***userId,***REMOVED***String***REMOVED***query);
+    protected abstract PhotoData fetch(long userId, String query);
 }

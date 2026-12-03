@@ -1,8 +1,8 @@
-package***REMOVED***ru.artref.bot;
+package ru.artref.bot;
 
-public***REMOVED***class***REMOVED***BotConfig***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***static***REMOVED***final***REMOVED***String***REMOVED***BOT_USERNAME***REMOVED***=***REMOVED***System.getenv().getOrDefault("BOT_USERNAME",***REMOVED***"ArtRefBot");
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***static***REMOVED***final***REMOVED***String***REMOVED***BOT_TOKEN***REMOVED***=***REMOVED***System.getenv("BOT_TOKEN");
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***static***REMOVED***final***REMOVED***String***REMOVED***POLLINATIONS_API_KEY***REMOVED***=***REMOVED***System.getenv("POLLINATIONS_API_KEY");
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***static***REMOVED***final***REMOVED***String***REMOVED***STORAGE_PATH***REMOVED***=***REMOVED***System.getenv().getOrDefault("STORAGE_PATH",***REMOVED***"./secure_refs");
+public class BotConfig {
+    public static final String BOT_USERNAME = System.getenv().getOrDefault("BOT_USERNAME", "ArtRefBot");
+    public static final String BOT_TOKEN = System.getenv("BOT_TOKEN");
+    public static final String POLLINATIONS_API_KEY = System.getenv("POLLINATIONS_API_KEY");
+    public static final String STORAGE_PATH = System.getenv().getOrDefault("STORAGE_PATH", "./secure_refs");
 }

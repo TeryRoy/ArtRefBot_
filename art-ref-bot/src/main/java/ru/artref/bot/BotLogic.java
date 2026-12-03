@@ -1,143 +1,143 @@
-package***REMOVED***ru.artref.bot;
+package ru.artref.bot;
 
-import***REMOVED***org.slf4j.Logger;
-import***REMOVED***org.slf4j.LoggerFactory;
-import***REMOVED***ru.artref.source.PhotoData;
-import***REMOVED***ru.artref.source.PhotoSource;
-import***REMOVED***ru.artref.room.Room;
-import***REMOVED***ru.artref.room.Rooms;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import ru.artref.source.PhotoData;
+import ru.artref.source.PhotoSource;
+import ru.artref.room.Room;
+import ru.artref.room.Rooms;
 
-import***REMOVED***java.util.ArrayList;
+import java.util.ArrayList;
 
-public***REMOVED***class***REMOVED***BotLogic***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***static***REMOVED***final***REMOVED***Logger***REMOVED***log***REMOVED***=***REMOVED***LoggerFactory.getLogger(BotLogic.class);
+public class BotLogic {
+    private static final Logger log = LoggerFactory.getLogger(BotLogic.class);
 
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***final***REMOVED***PhotoSource***REMOVED***storage;
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***final***REMOVED***PhotoSource***REMOVED***ai;
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***final***REMOVED***Rooms***REMOVED***rooms;
+    private final PhotoSource storage;
+    private final PhotoSource ai;
+    private final Rooms rooms;
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***BotLogic(PhotoSource***REMOVED***storage,***REMOVED***PhotoSource***REMOVED***ai,***REMOVED***Rooms***REMOVED***rooms)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***this.storage***REMOVED***=***REMOVED***storage;
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***this.ai***REMOVED***=***REMOVED***ai;
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***this.rooms***REMOVED***=***REMOVED***rooms;
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    public BotLogic(PhotoSource storage, PhotoSource ai, Rooms rooms) {
+        this.storage = storage;
+        this.ai = ai;
+        this.rooms = rooms;
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***BotResponse***REMOVED***handleMessage(long***REMOVED***chatId,***REMOVED***String***REMOVED***rawText)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(rawText***REMOVED***==***REMOVED***null***REMOVED***||***REMOVED***rawText.isBlank())***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text("Неправильная***REMOVED***команда.***REMOVED***Напиши***REMOVED***/help.");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
+    public BotResponse handleMessage(long chatId, String rawText) {
+        if (rawText == null || rawText.isBlank()) {
+            return BotResponse.text("Неправильная команда. Напиши /help.");
+        }
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***String***REMOVED***text***REMOVED***=***REMOVED***rawText.trim();
+        String text = rawText.trim();
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(text.startsWith("/generate"))***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***String***REMOVED***prompt***REMOVED***=***REMOVED***text.replaceFirst("/generate",***REMOVED***"").trim();
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(prompt.isEmpty())***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text("Напиши,***REMOVED***что***REMOVED***нарисовать.***REMOVED***Например:***REMOVED***/generate***REMOVED***кот***REMOVED***в***REMOVED***космосе");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***PhotoData***REMOVED***photo***REMOVED***=***REMOVED***ai.get(chatId,***REMOVED***prompt);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***photo***REMOVED***!=***REMOVED***null
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***?***REMOVED***BotResponse.photo(photo,***REMOVED***"Сгенерировано***REMOVED***по***REMOVED***запросу:***REMOVED***"***REMOVED***+***REMOVED***prompt)
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***:***REMOVED***BotResponse.text("Не***REMOVED***удалось***REMOVED***создать***REMOVED***картинку.***REMOVED***Попробуй***REMOVED***еще***REMOVED***раз.");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
+        if (text.startsWith("/generate")) {
+            String prompt = text.replaceFirst("/generate", "").trim();
+            if (prompt.isEmpty()) {
+                return BotResponse.text("Напиши, что нарисовать. Например: /generate кот в космосе");
+            }
+            PhotoData photo = ai.get(chatId, prompt);
+            return photo != null
+                    ? BotResponse.photo(photo, "Сгенерировано по запросу: " + prompt)
+                    : BotResponse.text("Не удалось создать картинку. Попробуй еще раз.");
+        }
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(text.startsWith("/room"))***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***handleRoom(chatId,***REMOVED***text);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
+        if (text.startsWith("/room")) {
+            return handleRoom(chatId, text);
+        }
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***switch***REMOVED***(text)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"/start":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.start("Привет!***REMOVED***Я***REMOVED***присылаю***REMOVED***референсы***REMOVED***из***REMOVED***закрытого***REMOVED***хранилища.\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"Выбери***REMOVED***категорию***REMOVED***кнопками***REMOVED***ниже***REMOVED***или***REMOVED***напиши***REMOVED***/help.");
+        switch (text) {
+            case "/start":
+                return BotResponse.start("Привет! Я присылаю референсы из закрытого хранилища.\n" +
+                        "Выбери категорию кнопками ниже или напиши /help.");
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"/help":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text("Команды:\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/random***REMOVED***—***REMOVED***случайный***REMOVED***референс\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/portrait***REMOVED***—***REMOVED***портреты\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/pose***REMOVED***—***REMOVED***позы\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/landscape***REMOVED***—***REMOVED***пейзажи\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/animal***REMOVED***—***REMOVED***животные\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/generate***REMOVED***[текст]***REMOVED***—***REMOVED***генерация***REMOVED***картинки\n\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"Скетч-комнаты:\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/room***REMOVED***create***REMOVED***—***REMOVED***создать***REMOVED***комнату\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/room***REMOVED***join***REMOVED***[код]***REMOVED***—***REMOVED***войти***REMOVED***в***REMOVED***комнату\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/room***REMOVED***next***REMOVED***[категория]***REMOVED***—***REMOVED***референс***REMOVED***всем***REMOVED***в***REMOVED***комнате\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/room***REMOVED***leave***REMOVED***—***REMOVED***выйти");
+            case "/help":
+                return BotResponse.text("Команды:\n" +
+                        "/random — случайный референс\n" +
+                        "/portrait — портреты\n" +
+                        "/pose — позы\n" +
+                        "/landscape — пейзажи\n" +
+                        "/animal — животные\n" +
+                        "/generate [текст] — генерация картинки\n\n" +
+                        "Скетч-комнаты:\n" +
+                        "/room create — создать комнату\n" +
+                        "/room join [код] — войти в комнату\n" +
+                        "/room next [категория] — референс всем в комнате\n" +
+                        "/room leave — выйти");
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"/random":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"🎲***REMOVED***Случайный":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***getRef(chatId,***REMOVED***"random",***REMOVED***"Случайный***REMOVED***референс");
+            case "/random":
+            case "🎲 Случайный":
+                return getRef(chatId, "random", "Случайный референс");
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"/portrait":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"👤***REMOVED***Портрет":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***getRef(chatId,***REMOVED***"portrait",***REMOVED***"Портрет");
+            case "/portrait":
+            case "👤 Портрет":
+                return getRef(chatId, "portrait", "Портрет");
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"/pose":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"🧍***REMOVED***Поза":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***getRef(chatId,***REMOVED***"pose",***REMOVED***"Поза");
+            case "/pose":
+            case "🧍 Поза":
+                return getRef(chatId, "pose", "Поза");
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"/landscape":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"🏞***REMOVED***Пейзаж":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***getRef(chatId,***REMOVED***"landscape",***REMOVED***"Пейзаж");
+            case "/landscape":
+            case "🏞 Пейзаж":
+                return getRef(chatId, "landscape", "Пейзаж");
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"/animal":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"🐾***REMOVED***Животное":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***getRef(chatId,***REMOVED***"animal",***REMOVED***"Животное");
+            case "/animal":
+            case "🐾 Животное":
+                return getRef(chatId, "animal", "Животное");
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"🎨***REMOVED***Сгенерировать":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text("Напиши***REMOVED***команду:\n/generate***REMOVED***дракон***REMOVED***над***REMOVED***горами");
+            case "🎨 Сгенерировать":
+                return BotResponse.text("Напиши команду:\n/generate дракон над горами");
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"👥***REMOVED***Скетч-комната":
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text("Команды***REMOVED***комнат:\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/room***REMOVED***create***REMOVED***—***REMOVED***создать\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/room***REMOVED***join***REMOVED***[код]***REMOVED***—***REMOVED***войти\n"***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"/room***REMOVED***next***REMOVED***—***REMOVED***новый***REMOVED***референс***REMOVED***всем");
+            case "👥 Скетч-комната":
+                return BotResponse.text("Команды комнат:\n" +
+                        "/room create — создать\n" +
+                        "/room join [код] — войти\n" +
+                        "/room next — новый референс всем");
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***default:
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***log.debug("Неизвестная***REMOVED***команда***REMOVED***от***REMOVED***{}:***REMOVED***{}",***REMOVED***chatId,***REMOVED***text);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text("Неправильная***REMOVED***команда.***REMOVED***Напиши***REMOVED***/help.");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+            default:
+                log.debug("Неизвестная команда от {}: {}", chatId, text);
+                return BotResponse.text("Неправильная команда. Напиши /help.");
+        }
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***BotResponse***REMOVED***handleRoom(long***REMOVED***chatId,***REMOVED***String***REMOVED***text)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***String[]***REMOVED***parts***REMOVED***=***REMOVED***text.split("\\s+");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(parts.length***REMOVED***<***REMOVED***2)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text("Напиши:***REMOVED***/room***REMOVED***create,***REMOVED***/room***REMOVED***join***REMOVED***[код],***REMOVED***/room***REMOVED***next***REMOVED***или***REMOVED***/room***REMOVED***leave");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
+    private BotResponse handleRoom(long chatId, String text) {
+        String[] parts = text.split("\\s+");
+        if (parts.length < 2) {
+            return BotResponse.text("Напиши: /room create, /room join [код], /room next или /room leave");
+        }
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***switch***REMOVED***(parts[1].toLowerCase())***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"create":***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***Room***REMOVED***room***REMOVED***=***REMOVED***rooms.create(chatId);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text("🎨***REMOVED***Комната***REMOVED***создана!***REMOVED***Код:***REMOVED***"***REMOVED***+***REMOVED***room.getCode()***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"\nВход***REMOVED***для***REMOVED***друзей:***REMOVED***/room***REMOVED***join***REMOVED***"***REMOVED***+***REMOVED***room.getCode()***REMOVED***+
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"\nРаздать***REMOVED***референс***REMOVED***всем:***REMOVED***/room***REMOVED***next");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"join":***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(parts.length***REMOVED***<***REMOVED***3)***REMOVED***return***REMOVED***BotResponse.text("Укажи***REMOVED***код:***REMOVED***/room***REMOVED***join***REMOVED***1234");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***Room***REMOVED***room***REMOVED***=***REMOVED***rooms.join(chatId,***REMOVED***parts[2]);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(room***REMOVED***==***REMOVED***null)***REMOVED***return***REMOVED***BotResponse.text("Комната***REMOVED***"***REMOVED***+***REMOVED***parts[2]***REMOVED***+***REMOVED***"***REMOVED***не***REMOVED***найдена.");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text("✅***REMOVED***Ты***REMOVED***в***REMOVED***комнате***REMOVED***#"***REMOVED***+***REMOVED***room.getCode()***REMOVED***+***REMOVED***"***REMOVED***(участников:***REMOVED***"***REMOVED***+***REMOVED***room.getUsers().size()***REMOVED***+***REMOVED***")");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"next":***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***Room***REMOVED***room***REMOVED***=***REMOVED***rooms.getForUser(chatId);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(room***REMOVED***==***REMOVED***null)***REMOVED***return***REMOVED***BotResponse.text("Ты***REMOVED***не***REMOVED***в***REMOVED***комнате.***REMOVED***Создай***REMOVED***через***REMOVED***/room***REMOVED***create.");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***String***REMOVED***cat***REMOVED***=***REMOVED***parts.length***REMOVED***>=***REMOVED***3***REMOVED***?***REMOVED***parts[2].toLowerCase()***REMOVED***:***REMOVED***"random";
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***PhotoData***REMOVED***photo***REMOVED***=***REMOVED***storage.get(chatId,***REMOVED***cat);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(photo***REMOVED***==***REMOVED***null)***REMOVED***return***REMOVED***BotResponse.text("В***REMOVED***хранилище***REMOVED***пусто***REMOVED***для***REMOVED***категории:***REMOVED***"***REMOVED***+***REMOVED***cat);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.broadcast(new***REMOVED***ArrayList<>(room.getUsers()),***REMOVED***photo,
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***"🎨***REMOVED***Комната***REMOVED***#"***REMOVED***+***REMOVED***room.getCode()***REMOVED***+***REMOVED***"***REMOVED***|***REMOVED***Категория:***REMOVED***"***REMOVED***+***REMOVED***cat);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***case***REMOVED***"leave":***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text(rooms.leave(chatId)***REMOVED***?***REMOVED***"Ты***REMOVED***вышел***REMOVED***из***REMOVED***комнаты."***REMOVED***:***REMOVED***"Ты***REMOVED***не***REMOVED***в***REMOVED***комнате.");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***default:
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***BotResponse.text("Неизвестная***REMOVED***команда.***REMOVED***Напиши***REMOVED***/help.");
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+        switch (parts[1].toLowerCase()) {
+            case "create": {
+                Room room = rooms.create(chatId);
+                return BotResponse.text("🎨 Комната создана! Код: " + room.getCode() +
+                        "\nВход для друзей: /room join " + room.getCode() +
+                        "\nРаздать референс всем: /room next");
+            }
+            case "join": {
+                if (parts.length < 3) return BotResponse.text("Укажи код: /room join 1234");
+                Room room = rooms.join(chatId, parts[2]);
+                if (room == null) return BotResponse.text("Комната " + parts[2] + " не найдена.");
+                return BotResponse.text("✅ Ты в комнате #" + room.getCode() + " (участников: " + room.getUsers().size() + ")");
+            }
+            case "next": {
+                Room room = rooms.getForUser(chatId);
+                if (room == null) return BotResponse.text("Ты не в комнате. Создай через /room create.");
+                String cat = parts.length >= 3 ? parts[2].toLowerCase() : "random";
+                PhotoData photo = storage.get(chatId, cat);
+                if (photo == null) return BotResponse.text("В хранилище пусто для категории: " + cat);
+                return BotResponse.broadcast(new ArrayList<>(room.getUsers()), photo,
+                        "🎨 Комната #" + room.getCode() + " | Категория: " + cat);
+            }
+            case "leave": {
+                return BotResponse.text(rooms.leave(chatId) ? "Ты вышел из комнаты." : "Ты не в комнате.");
+            }
+            default:
+                return BotResponse.text("Неизвестная команда. Напиши /help.");
+        }
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***BotResponse***REMOVED***getRef(long***REMOVED***chatId,***REMOVED***String***REMOVED***category,***REMOVED***String***REMOVED***caption)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***PhotoData***REMOVED***photo***REMOVED***=***REMOVED***storage.get(chatId,***REMOVED***category);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***photo***REMOVED***!=***REMOVED***null
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***?***REMOVED***BotResponse.photo(photo,***REMOVED***caption)
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***:***REMOVED***BotResponse.text("В***REMOVED***закрытом***REMOVED***хранилище***REMOVED***нет***REMOVED***фото***REMOVED***для***REMOVED***этой***REMOVED***категории.");
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    private BotResponse getRef(long chatId, String category, String caption) {
+        PhotoData photo = storage.get(chatId, category);
+        return photo != null
+                ? BotResponse.photo(photo, caption)
+                : BotResponse.text("В закрытом хранилище нет фото для этой категории.");
+    }
 }

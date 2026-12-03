@@ -1,22 +1,22 @@
-План***REMOVED***разработки***REMOVED***и***REMOVED***задачи***REMOVED***
+План разработки и задачи 
 
-1.***REMOVED***Настройка***REMOVED***логирования***REMOVED***и***REMOVED***зависимостей
-***REMOVED******REMOVED******REMOVED***1.1:***REMOVED***Подключить***REMOVED***`ch.qos.logback:logback-classic`***REMOVED***в***REMOVED***`pom.xml`.
-***REMOVED******REMOVED******REMOVED***1.2:***REMOVED***Настроить***REMOVED***конфигурацию***REMOVED***`src/main/resources/logback.xml`***REMOVED***для***REMOVED***вывода***REMOVED***логов***REMOVED***в***REMOVED***консоль***REMOVED***и***REMOVED***файл***REMOVED***`logs/artrefbot.log`.
-***REMOVED******REMOVED******REMOVED***1.3:***REMOVED***Заменить***REMOVED***все***REMOVED***`System.out.println`***REMOVED***и***REMOVED***`e.printStackTrace()`***REMOVED***на***REMOVED***вызовы***REMOVED***`SLF4J`***REMOVED***логгера.
+1. Настройка логирования и зависимостей
+   1.1: Подключить `ch.qos.logback:logback-classic` в `pom.xml`.
+   1.2: Настроить конфигурацию `src/main/resources/logback.xml` для вывода логов в консоль и файл `logs/artrefbot.log`.
+   1.3: Заменить все `System.out.println` и `e.printStackTrace()` на вызовы `SLF4J` логгера.
 
-2.***REMOVED***Проектирование***REMOVED***ООП-иерархии
-***REMOVED******REMOVED******REMOVED***2.1:***REMOVED***Создать***REMOVED***модель***REMOVED***`PhotoData`***REMOVED***для***REMOVED***инкапсуляции***REMOVED***URL***REMOVED***и***REMOVED***файловых***REMOVED***потоков***REMOVED***(`InputStream`).
-***REMOVED******REMOVED******REMOVED***2.2:***REMOVED***Выделить***REMOVED***интерфейс***REMOVED***`PhotoSource`***REMOVED***(полиморфизм***REMOVED***источников***REMOVED***данных).
-***REMOVED******REMOVED******REMOVED***2.3:***REMOVED***Создать***REMOVED***абстрактный***REMOVED***класс***REMOVED***`BaseSource`***REMOVED***с***REMOVED***общей***REMOVED***логикой***REMOVED***валидации***REMOVED***и***REMOVED***логирования.
-***REMOVED******REMOVED******REMOVED***2.4:***REMOVED***Унаследовать***REMOVED***`AiGenerator`***REMOVED***от***REMOVED***`BaseSource`***REMOVED***и***REMOVED***исправить***REMOVED***формирование***REMOVED***URL.
+2. Проектирование ООП-иерархии
+   2.1: Создать модель `PhotoData` для инкапсуляции URL и файловых потоков (`InputStream`).
+   2.2: Выделить интерфейс `PhotoSource` (полиморфизм источников данных).
+   2.3: Создать абстрактный класс `BaseSource` с общей логикой валидации и логирования.
+   2.4: Унаследовать `AiGenerator` от `BaseSource` и исправить формирование URL.
 
-3.***REMOVED***Безопасное***REMOVED***локальное***REMOVED***хранилище
-***REMOVED******REMOVED******REMOVED***3.1:***REMOVED***Заменить***REMOVED***`YandexDiskPhoto`***REMOVED***на***REMOVED***класс***REMOVED***`LocalStorage***REMOVED***extends***REMOVED***BaseSource`.
-***REMOVED******REMOVED******REMOVED***3.2:***REMOVED***Реализовать***REMOVED***проверку***REMOVED***путей***REMOVED***(`Path.normalize()`***REMOVED***и***REMOVED***`startsWith()`)***REMOVED***для***REMOVED***защиты***REMOVED***от***REMOVED****Path***REMOVED***Traversal****REMOVED***и***REMOVED***фильтрацию***REMOVED***расширений***REMOVED***файлов.
-***REMOVED******REMOVED******REMOVED***3.3:***REMOVED***Реализовать***REMOVED***передачу***REMOVED***изображений***REMOVED***в***REMOVED***`ArtRefBot`***REMOVED***через***REMOVED***`InputStream`***REMOVED***без***REMOVED***раскрытия***REMOVED***локальной***REMOVED***файловой***REMOVED***системы.
+3. Безопасное локальное хранилище
+   3.1: Заменить `YandexDiskPhoto` на класс `LocalStorage extends BaseSource`.
+   3.2: Реализовать проверку путей (`Path.normalize()` и `startsWith()`) для защиты от *Path Traversal* и фильтрацию расширений файлов.
+   3.3: Реализовать передачу изображений в `ArtRefBot` через `InputStream` без раскрытия локальной файловой системы.
 
-4.***REMOVED***Многопользовательский***REMOVED***режим***REMOVED***и***REMOVED***тестирование
-***REMOVED******REMOVED******REMOVED***4.1:***REMOVED***Реализовать***REMOVED***потокобезопасные***REMOVED***классы***REMOVED***`Room`***REMOVED***и***REMOVED***`Rooms`***REMOVED***на***REMOVED***базе***REMOVED***`ConcurrentHashMap`.
-***REMOVED******REMOVED******REMOVED***4.2:***REMOVED***Добавить***REMOVED***команды***REMOVED***`/room***REMOVED***create`,***REMOVED***`/room***REMOVED***join`,***REMOVED***`/room***REMOVED***next`,***REMOVED***`/room***REMOVED***leave`***REMOVED***и***REMOVED***рассылку***REMOVED***`BROADCAST`.
-***REMOVED******REMOVED******REMOVED***4.3:***REMOVED***Обновить***REMOVED***модульные***REMOVED***тесты***REMOVED***JUnit***REMOVED***5***REMOVED***для***REMOVED***`LocalStorage`,***REMOVED***`AiGenerator`***REMOVED***и***REMOVED***`Rooms`.
+4. Многопользовательский режим и тестирование
+   4.1: Реализовать потокобезопасные классы `Room` и `Rooms` на базе `ConcurrentHashMap`.
+   4.2: Добавить команды `/room create`, `/room join`, `/room next`, `/room leave` и рассылку `BROADCAST`.
+   4.3: Обновить модульные тесты JUnit 5 для `LocalStorage`, `AiGenerator` и `Rooms`.

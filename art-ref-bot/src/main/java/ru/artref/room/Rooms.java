@@ -1,61 +1,61 @@
-package***REMOVED***ru.artref.room;
+package ru.artref.room;
 
-import***REMOVED***org.slf4j.Logger;
-import***REMOVED***org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import***REMOVED***java.util.Map;
-import***REMOVED***java.util.Random;
-import***REMOVED***java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
+import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
-public***REMOVED***class***REMOVED***Rooms***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***static***REMOVED***final***REMOVED***Logger***REMOVED***log***REMOVED***=***REMOVED***LoggerFactory.getLogger(Rooms.class);
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***final***REMOVED***Map<String,***REMOVED***Room>***REMOVED***byCode***REMOVED***=***REMOVED***new***REMOVED***ConcurrentHashMap<>();
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***final***REMOVED***Map<Long,***REMOVED***String>***REMOVED***userRoom***REMOVED***=***REMOVED***new***REMOVED***ConcurrentHashMap<>();
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***final***REMOVED***Random***REMOVED***random***REMOVED***=***REMOVED***new***REMOVED***Random();
+public class Rooms {
+    private static final Logger log = LoggerFactory.getLogger(Rooms.class);
+    private final Map<String, Room> byCode = new ConcurrentHashMap<>();
+    private final Map<Long, String> userRoom = new ConcurrentHashMap<>();
+    private final Random random = new Random();
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***Room***REMOVED***create(long***REMOVED***userId)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***leave(userId);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***String***REMOVED***code;
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***do***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***code***REMOVED***=***REMOVED***String.valueOf(1000***REMOVED***+***REMOVED***random.nextInt(9000));
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}***REMOVED***while***REMOVED***(byCode.containsKey(code));
+    public Room create(long userId) {
+        leave(userId);
+        String code;
+        do {
+            code = String.valueOf(1000 + random.nextInt(9000));
+        } while (byCode.containsKey(code));
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***Room***REMOVED***room***REMOVED***=***REMOVED***new***REMOVED***Room(code,***REMOVED***userId);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***byCode.put(code,***REMOVED***room);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***userRoom.put(userId,***REMOVED***code);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***log.info("User***REMOVED***{}***REMOVED***создал***REMOVED***комнату***REMOVED***{}",***REMOVED***userId,***REMOVED***code);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***room;
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+        Room room = new Room(code, userId);
+        byCode.put(code, room);
+        userRoom.put(userId, code);
+        log.info("User {} создал комнату {}", userId, code);
+        return room;
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***Room***REMOVED***join(long***REMOVED***userId,***REMOVED***String***REMOVED***code)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***Room***REMOVED***room***REMOVED***=***REMOVED***byCode.get(code);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(room***REMOVED***==***REMOVED***null)***REMOVED***return***REMOVED***null;
+    public Room join(long userId, String code) {
+        Room room = byCode.get(code);
+        if (room == null) return null;
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***leave(userId);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***room.add(userId);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***userRoom.put(userId,***REMOVED***code);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***log.info("User***REMOVED***{}***REMOVED***вошел***REMOVED***в***REMOVED***комнату***REMOVED***{}",***REMOVED***userId,***REMOVED***code);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***room;
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+        leave(userId);
+        room.add(userId);
+        userRoom.put(userId, code);
+        log.info("User {} вошел в комнату {}", userId, code);
+        return room;
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***Room***REMOVED***getForUser(long***REMOVED***userId)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***String***REMOVED***code***REMOVED***=***REMOVED***userRoom.get(userId);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***code***REMOVED***==***REMOVED***null***REMOVED***?***REMOVED***null***REMOVED***:***REMOVED***byCode.get(code);
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    public Room getForUser(long userId) {
+        String code = userRoom.get(userId);
+        return code == null ? null : byCode.get(code);
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***boolean***REMOVED***leave(long***REMOVED***userId)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***String***REMOVED***code***REMOVED***=***REMOVED***userRoom.remove(userId);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(code***REMOVED***==***REMOVED***null)***REMOVED***return***REMOVED***false;
+    public boolean leave(long userId) {
+        String code = userRoom.remove(userId);
+        if (code == null) return false;
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***Room***REMOVED***room***REMOVED***=***REMOVED***byCode.get(code);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(room***REMOVED***!=***REMOVED***null)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***room.remove(userId);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***log.info("User***REMOVED***{}***REMOVED***вышел***REMOVED***из***REMOVED***комнаты***REMOVED***{}",***REMOVED***userId,***REMOVED***code);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(room.isEmpty())***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***byCode.remove(code);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***log.info("Пустая***REMOVED***комната***REMOVED***{}***REMOVED***удалена",***REMOVED***code);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***true;
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+        Room room = byCode.get(code);
+        if (room != null) {
+            room.remove(userId);
+            log.info("User {} вышел из комнаты {}", userId, code);
+            if (room.isEmpty()) {
+                byCode.remove(code);
+                log.info("Пустая комната {} удалена", code);
+            }
+        }
+        return true;
+    }
 }

@@ -1,26 +1,26 @@
-package***REMOVED***ru.artref.source;
+package ru.artref.source;
 
-import***REMOVED***java.net.URLEncoder;
-import***REMOVED***java.nio.charset.StandardCharsets;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
-public***REMOVED***class***REMOVED***AiGenerator***REMOVED***extends***REMOVED***BaseSource***REMOVED***{
+public class AiGenerator extends BaseSource {
 
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***static***REMOVED***final***REMOVED***String***REMOVED***BASE_URL***REMOVED***=***REMOVED***"https://pollinations.ai";
-***REMOVED******REMOVED******REMOVED******REMOVED***private***REMOVED***final***REMOVED***String***REMOVED***apiKey;
+    private static final String BASE_URL = "https://pollinations.ai";
+    private final String apiKey;
 
-***REMOVED******REMOVED******REMOVED******REMOVED***public***REMOVED***AiGenerator(String***REMOVED***apiKey)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***this.apiKey***REMOVED***=***REMOVED***apiKey;
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+    public AiGenerator(String apiKey) {
+        this.apiKey = apiKey;
+    }
 
-***REMOVED******REMOVED******REMOVED******REMOVED***@Override
-***REMOVED******REMOVED******REMOVED******REMOVED***protected***REMOVED***PhotoData***REMOVED***fetch(long***REMOVED***userId,***REMOVED***String***REMOVED***prompt)***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***String***REMOVED***encoded***REMOVED***=***REMOVED***URLEncoder.encode(prompt,***REMOVED***StandardCharsets.UTF_8);
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***String***REMOVED***url***REMOVED***=***REMOVED***BASE_URL***REMOVED***+***REMOVED***encoded
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***+***REMOVED***"?nologo=true&width=1024&height=1024&seed="***REMOVED***+***REMOVED***System.currentTimeMillis();
+    @Override
+    protected PhotoData fetch(long userId, String prompt) {
+        String encoded = URLEncoder.encode(prompt, StandardCharsets.UTF_8);
+        String url = BASE_URL + encoded
+                + "?nologo=true&width=1024&height=1024&seed=" + System.currentTimeMillis();
 
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***if***REMOVED***(apiKey***REMOVED***!=***REMOVED***null***REMOVED***&&***REMOVED***!apiKey.isEmpty())***REMOVED***{
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***url***REMOVED***+=***REMOVED***"&key="***REMOVED***+***REMOVED***apiKey;
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***}
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***return***REMOVED***PhotoData.ofUrl(url);
-***REMOVED******REMOVED******REMOVED******REMOVED***}
+        if (apiKey != null && !apiKey.isEmpty()) {
+            url += "&key=" + apiKey;
+        }
+        return PhotoData.ofUrl(url);
+    }
 }

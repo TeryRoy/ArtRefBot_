@@ -1,23 +1,23 @@
 <configuration>
-***REMOVED******REMOVED******REMOVED******REMOVED***<appender***REMOVED***name="CONSOLE"***REMOVED***class="ch.qos.logback.core.ConsoleAppender">
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***<encoder>
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***<pattern>%d{HH:mm:ss.SSS}***REMOVED***[%thread]***REMOVED***%-5level***REMOVED***%logger{36}***REMOVED***-***REMOVED***%msg%n</pattern>
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***</encoder>
-***REMOVED******REMOVED******REMOVED******REMOVED***</appender>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
 
-***REMOVED******REMOVED******REMOVED******REMOVED***<appender***REMOVED***name="FILE"***REMOVED***class="ch.qos.logback.core.rolling.RollingFileAppender">
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***<file>logs/artrefbot.log</file>
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***<rollingPolicy***REMOVED***class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***<fileNamePattern>logs/artrefbot.%d{yyyy-MM-dd}.log</fileNamePattern>
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***<maxHistory>7</maxHistory>
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***</rollingPolicy>
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***<encoder>
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***<pattern>%d{yyyy-MM-dd***REMOVED***HH:mm:ss.SSS}***REMOVED***[%thread]***REMOVED***%-5level***REMOVED***%logger{36}***REMOVED***-***REMOVED***%msg%n</pattern>
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***</encoder>
-***REMOVED******REMOVED******REMOVED******REMOVED***</appender>
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/artrefbot.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>logs/artrefbot.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
 
-***REMOVED******REMOVED******REMOVED******REMOVED***<root***REMOVED***level="INFO">
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***<appender-ref***REMOVED***ref="CONSOLE"***REMOVED***/>
-***REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED******REMOVED***<appender-ref***REMOVED***ref="FILE"***REMOVED***/>
-***REMOVED******REMOVED******REMOVED******REMOVED***</root>
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="FILE" />
+    </root>
 </configuration>
