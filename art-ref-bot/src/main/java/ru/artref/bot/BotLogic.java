@@ -13,12 +13,10 @@ public class BotLogic {
     private static final Logger log = LoggerFactory.getLogger(BotLogic.class);
 
     private final PhotoSource storage;
-    private final PhotoSource ai;
     private final Rooms rooms;
 
-    public BotLogic(PhotoSource storage, PhotoSource ai, Rooms rooms) {
+    public BotLogic(PhotoSource storage, Rooms rooms) {
         this.storage = storage;
-        this.ai = ai;
         this.rooms = rooms;
     }
 
@@ -28,17 +26,6 @@ public class BotLogic {
         }
 
         String text = rawText.trim();
-
-        if (text.startsWith("/generate")) {
-            String prompt = text.replaceFirst("/generate", "").trim();
-            if (prompt.isEmpty()) {
-                return BotResponse.text("Напиши, что нарисовать. Например: /generate кот в космосе");
-            }
-            PhotoData photo = ai.get(chatId, prompt);
-            return photo != null
-                    ? BotResponse.photo(photo, "Сгенерировано по запросу: " + prompt)
-                    : BotResponse.text("Не удалось создать картинку. Попробуй еще раз.");
-        }
 
         if (text.startsWith("/room")) {
             return handleRoom(chatId, text);
@@ -55,8 +42,7 @@ public class BotLogic {
                         "/portrait — портреты\n" +
                         "/pose — позы\n" +
                         "/landscape — пейзажи\n" +
-                        "/animal — животные\n" +
-                        "/generate [текст] — генерация картинки\n\n" +
+                        "/animal — животные\n\n" +
                         "Скетч-комнаты:\n" +
                         "/room create — создать комнату\n" +
                         "/room join [код] — войти в комнату\n" +
@@ -82,9 +68,6 @@ public class BotLogic {
             case "/animal":
             case "🐾 Животное":
                 return getRef(chatId, "animal", "Животное");
-
-            case "🎨 Сгенерировать":
-                return BotResponse.text("Напиши команду:\n/generate дракон над горами");
 
             case "👥 Скетч-комната":
                 return BotResponse.text("Команды комнат:\n" +

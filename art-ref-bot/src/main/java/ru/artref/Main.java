@@ -9,7 +9,6 @@ import ru.artref.bot.ArtRefBot;
 import ru.artref.bot.BotConfig;
 import ru.artref.bot.BotLogic;
 import ru.artref.room.Rooms;
-import ru.artref.source.AiGenerator;
 import ru.artref.source.LocalStorage;
 import ru.artref.source.PhotoSource;
 
@@ -21,10 +20,9 @@ public class Main {
         try {
             TelegramBotsApi api = new TelegramBotsApi(DefaultBotSession.class);
             PhotoSource storage = new LocalStorage(BotConfig.STORAGE_PATH);
-            PhotoSource ai = new AiGenerator(BotConfig.POLLINATIONS_API_KEY);
             Rooms rooms = new Rooms();
 
-            BotLogic logic = new BotLogic(storage, ai, rooms);
+            BotLogic logic = new BotLogic(storage, rooms);
             api.registerBot(new ArtRefBot(logic));
 
             log.info("Бот запущен! Папка хранилища: {}", BotConfig.STORAGE_PATH);

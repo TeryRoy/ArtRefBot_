@@ -1,6 +1,0 @@
-2026-12-03 17:33:22.750 [main] INFO  ru.artref.Main - Запуск бота...
-2026-12-03 17:33:22.757 [main] INFO  ru.artref.source.LocalStorage - Закрытое хранилище готово: C:\Users\Пользователь\newArtrefBot_clean\secure_refs
-2026-12-03 17:33:23.301 [main] ERROR ru.artref.Main - Ошибка запуска бота
-org.telegram.telegrambots.meta.exceptions.TelegramApiException: Bot token and username can't be empty
-	at org.telegram.telegrambots.meta.TelegramBotsApi.registerBot(TelegramBotsApi.java:62)
-	at ru.artref.Main.main(Main.java:28)

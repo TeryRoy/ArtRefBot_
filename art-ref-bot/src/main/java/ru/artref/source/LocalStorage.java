@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 public class LocalStorage extends BaseSource {
 
-    private static final Set<String> EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".webp");
+    private static final Set<String> EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".webp", ".jfif");
     private final Path rootDir;
     private final Map<String, ShuffleBag> bags = new ConcurrentHashMap<>();
 

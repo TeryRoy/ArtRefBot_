@@ -1,0 +1,19 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Maven
+target/
+
+# Локальные данные бота и логи
+secure_refs/
+logs/
+*.log
+
+# Переменные окружения и системные файлы
+.env
+.DS_Store
+Thumbs.db

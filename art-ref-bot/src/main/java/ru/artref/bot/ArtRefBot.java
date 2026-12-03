@@ -43,10 +43,6 @@ public class ArtRefBot extends TelegramLongPollingBot {
         long chatId = update.getMessage().getChatId();
         log.info("Сообщение от {}: {}", chatId, text);
 
-        if (text.trim().startsWith("/generate") && !text.trim().equals("/generate")) {
-            sendText(chatId, "Генерирую картинку...");
-        }
-
         BotResponse res = logic.handleMessage(chatId, text);
 
         switch (res.getType()) {
@@ -93,15 +89,11 @@ public class ArtRefBot extends TelegramLongPollingBot {
 
         KeyboardRow r3 = new KeyboardRow();
         r3.add("🐾 Животное");
-        r3.add("🎨 Сгенерировать");
-
-        KeyboardRow r4 = new KeyboardRow();
-        r4.add("👥 Скетч-комната");
+        r3.add("👥 Скетч-комната");
 
         rows.add(r1);
         rows.add(r2);
         rows.add(r3);
-        rows.add(r4);
         kb.setKeyboard(rows);
 
         SendMessage msg = new SendMessage(String.valueOf(chatId), "Выбери категорию:");

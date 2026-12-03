@@ -5,7 +5,6 @@ import org.junit.jupiter.api.io.TempDir;
 import ru.artref.bot.BotLogic;
 import ru.artref.bot.BotResponse;
 import ru.artref.room.Rooms;
-import ru.artref.source.AiGenerator;
 import ru.artref.source.LocalStorage;
 
 import java.nio.file.Files;
@@ -21,7 +20,6 @@ class BotLogicTest {
     private BotLogic createLogic() {
         return new BotLogic(
                 new LocalStorage(tempDir.toString()),
-                new AiGenerator("key"),
                 new Rooms()
         );
     }
@@ -31,14 +29,6 @@ class BotLogicTest {
         BotLogic logic = createLogic();
         assertEquals(BotResponse.Type.START_WITH_KEYBOARD, logic.handleMessage(1L, "/start").getType());
         assertTrue(logic.handleMessage(1L, "/help").getText().contains("/room create"));
-    }
-
-    @Test
-    void testGenerate() {
-        BotLogic logic = createLogic();
-        BotResponse res = logic.handleMessage(1L, "/generate дракон");
-        assertEquals(BotResponse.Type.PHOTO, res.getType());
-        assertFalse(res.getPhoto().isFile());
     }
 
     @Test
