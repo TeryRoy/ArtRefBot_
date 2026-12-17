@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class LocalStorage extends BaseSource {
@@ -14,6 +13,7 @@ public class LocalStorage extends BaseSource {
     private static final Set<String> EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".webp", ".jfif");
     private final Path rootDir;
     private final Map<String, ShuffleBag> bags = new ConcurrentHashMap<>();
+    private final Map<Category, List<String>> fileCache = new ConcurrentHashMap<>();
 
     public LocalStorage(String path) {
         this.rootDir = Paths.get(path).toAbsolutePath().normalize();
@@ -23,8 +23,8 @@ public class LocalStorage extends BaseSource {
     private void initFolders() {
         try {
             Files.createDirectories(rootDir);
-            for (String cat : List.of("portrait", "pose", "landscape", "animal")) {
-                Files.createDirectories(rootDir.resolve(cat));
+            for (Category cat : Category.folders()) {
+                Files.createDirectories(rootDir.resolve(cat.getId()));
             }
             log.info("Закрытое хранилище готово: {}", rootDir);
         } catch (IOException e) {
@@ -33,14 +33,14 @@ public class LocalStorage extends BaseSource {
     }
 
     @Override
-    protected PhotoData fetch(long userId, String category) {
-        String key = userId + ":" + category;
+    protected IPhotoData fetch(long userId, Category category) {
+        String key = userId + ":" + category.getId();
         ShuffleBag bag = bags.computeIfAbsent(key, k -> new ShuffleBag());
 
         if (bag.isEmpty()) {
-            List<String> files = findFiles(category);
+            List<String> files = getCachedFiles(category);
             if (files.isEmpty()) {
-                log.warn("Нет фото в категории '{}'", category);
+                log.warn("Нет фото в категории '{}'", category.getId());
                 return null;
             }
             bag.setItems(files);
@@ -55,16 +55,28 @@ public class LocalStorage extends BaseSource {
             return null;
         }
 
-        return PhotoData.ofFile(path);
+        return new FilePhotoData(path);
     }
 
-    private List<String> findFiles(String category) {
-        if ("random".equalsIgnoreCase(category)) {
+    private List<String> getCachedFiles(Category category) {
+        List<String> cached = fileCache.get(category);
+        if (cached != null && !cached.isEmpty()) {
+            return cached;
+        }
+        List<String> scanned = findFiles(category);
+        if (!scanned.isEmpty()) {
+            fileCache.put(category, scanned);
+        }
+        return scanned;
+    }
+
+    private List<String> findFiles(Category category) {
+        if (category == Category.RANDOM) {
             return scan(rootDir, 2);
         }
-        Path dir = rootDir.resolve(category).normalize();
+        Path dir = rootDir.resolve(category.getId()).normalize();
         if (!dir.startsWith(rootDir)) {
-            log.warn("Небезопасное имя категории: {}", category);
+            log.warn("Небезопасное имя категории: {}", category.getId());
             return Collections.emptyList();
         }
         return scan(dir, 1);
@@ -77,7 +89,7 @@ public class LocalStorage extends BaseSource {
                     .filter(Files::isRegularFile)
                     .filter(this::isImage)
                     .map(Path::toString)
-                    .collect(Collectors.toList());
+                    .toList();
         } catch (IOException e) {
             log.error("Ошибка чтения папки {}", dir, e);
             return Collections.emptyList();

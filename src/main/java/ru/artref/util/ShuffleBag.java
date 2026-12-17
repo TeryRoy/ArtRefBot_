@@ -11,13 +11,13 @@ public class ShuffleBag {
     private final List<String> remaining = new ArrayList<>();
     private final Random random = new Random();
 
-    public void setItems(List<String> newItems) {
+    public synchronized void setItems(List<String> newItems) {
         this.items.clear();
         this.items.addAll(newItems);
         refill();
     }
 
-    public String next() {
+    public synchronized String next() {
         if (items.isEmpty()) return null;
         if (remaining.isEmpty()) {
             refill();
@@ -31,7 +31,7 @@ public class ShuffleBag {
         Collections.shuffle(remaining, random);
     }
 
-    public boolean isEmpty() {
+    public synchronized boolean isEmpty() {
         return items.isEmpty();
     }
 }

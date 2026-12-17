@@ -5,14 +5,14 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ru.artref.source.Category;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 public class StatsService {
     private static final Logger log = LoggerFactory.getLogger(StatsService.class);
@@ -26,55 +26,59 @@ public class StatsService {
         load();
     }
 
-    public synchronized List<Achievement> addRef(long userId, String cat) {
-        UserStats s = get(userId);
-        s.refs++;
-        String key = cat.toLowerCase();
-        s.cats.put(key, s.count(key) + 1);
-        List<Achievement> news = check(s);
-        save();
-        return news;
+    public synchronized List<Achievement> addRef(long userId, Category category) {
+        return update(userId, s -> {
+            s.refs++;
+            String key = category.getId();
+            s.cats.put(key, s.count(key) + 1);
+        });
     }
 
     public synchronized List<Achievement> addRoom(long userId) {
-        UserStats s = get(userId);
-        s.rooms++;
-        List<Achievement> news = check(s);
-        save();
-        return news;
-    }
-
-    public synchronized List<Achievement> addMins(long userId, int mins) {
-        UserStats s = get(userId);
-        s.mins += mins;
-        List<Achievement> news = check(s);
-        save();
-        return news;
+        return update(userId, s -> s.rooms++);
     }
 
     public synchronized List<Achievement> addArt(long userId) {
-        UserStats s = get(userId);
-        s.arts++;
-        List<Achievement> news = check(s);
-        save();
-        return news;
+        return update(userId, s -> s.arts++);
+    }
+
+    public synchronized Map<Long, List<Achievement>> addMinutesBatch(Collection<Long> userIds, int mins) {
+        Map<Long, List<Achievement>> result = new LinkedHashMap<>();
+        boolean changed = false;
+
+        for (Long userId : userIds) {
+            UserStats s = get(userId);
+            s.mins += mins;
+            List<Achievement> unlocked = check(s);
+            if (!unlocked.isEmpty()) {
+                result.put(userId, unlocked);
+            }
+            changed = true;
+        }
+
+        if (changed) {
+            save();
+        }
+        return result;
     }
 
     public synchronized String showStats(long userId) {
         UserStats s = get(userId);
-        String text = "📊 Твоя статистика:\n\n" +
-                "🖼 Всего референсов: " + s.refs + "\n" +
-                "• 👤 Портреты: " + s.count("portrait") + "\n" +
-                "• 🧍 Позы: " + s.count("pose") + "\n" +
-                "• 🏞 Пейзажи: " + s.count("landscape") + "\n" +
-                "• 🐾 Животные: " + s.count("animal") + "\n" +
-                "• 🎲 Случайные: " + s.count("random") + "\n\n" +
-                "👥 Входов в комнаты: " + s.rooms + "\n" +
-                "⏳ Минут в комнатах: " + s.mins + "\n" +
-                "🎨 Скетчей отправлено: " + s.arts + "\n\n" +
-                "🏆 Достижения (" + s.badges.size() + "/" + Achievement.values().length + "):\n";
+        StringBuilder sb = new StringBuilder("📊 Твоя статистика:\n\n")
+                .append("🖼 Всего референсов: ").append(s.refs).append("\n");
 
-        StringBuilder sb = new StringBuilder(text);
+        for (Category cat : Category.folders()) {
+            sb.append("• ").append(cat.getButton()).append(" (").append(cat.getPluralTitle()).append("): ")
+                    .append(s.count(cat)).append("\n");
+        }
+        sb.append("• ").append(Category.RANDOM.getButton()).append(": ")
+                .append(s.count(Category.RANDOM)).append("\n\n");
+
+        sb.append("👥 Входов в комнаты: ").append(s.rooms).append("\n")
+                .append("⏳ Минут в комнатах: ").append(s.mins).append("\n")
+                .append("🎨 Скетчей отправлено: ").append(s.arts).append("\n\n")
+                .append("🏆 Достижения (").append(s.badges.size()).append("/").append(Achievement.values().length).append("):\n");
+
         for (Achievement a : Achievement.values()) {
             if (s.badges.contains(a.name())) {
                 sb.append("✅ ").append(a.name).append(" — ").append(a.hint).append("\n");
@@ -85,31 +89,22 @@ public class StatsService {
         return sb.toString().trim();
     }
 
-    private List<Achievement> check(UserStats s) {
-        List<Achievement> news = new ArrayList<>();
-        give(s, news, Achievement.NEWBIE, s.refs >= 1);
-        give(s, news, Achievement.MORE, s.refs >= 50);
-        give(s, news, Achievement.BOSS, s.refs >= 200);
-
-        give(s, news, Achievement.PORTRAIT, s.count("portrait") >= 20);
-        give(s, news, Achievement.ANATOMY, s.count("pose") >= 20);
-        give(s, news, Achievement.LANDSCAPE, s.count("landscape") >= 20);
-        give(s, news, Achievement.ANIMAL, s.count("animal") >= 20);
-
-        boolean all4 = s.count("portrait") >= 5 && s.count("pose") >= 5
-                && s.count("landscape") >= 5 && s.count("animal") >= 5;
-        give(s, news, Achievement.UNIVERSAL, all4);
-
-        give(s, news, Achievement.COMPANY, s.rooms >= 1);
-        give(s, news, Achievement.ZEN, s.mins >= 60);
-        give(s, news, Achievement.SHOW_ART, s.arts >= 10);
-        return news;
+    private List<Achievement> update(long userId, Consumer<UserStats> action) {
+        UserStats s = get(userId);
+        action.accept(s);
+        List<Achievement> unlocked = check(s);
+        save();
+        return unlocked;
     }
 
-    private void give(UserStats s, List<Achievement> news, Achievement a, boolean ok) {
-        if (ok && s.badges.add(a.name())) {
-            news.add(a);
+    private List<Achievement> check(UserStats s) {
+        List<Achievement> unlocked = new ArrayList<>();
+        for (Achievement a : Achievement.values()) {
+            if (a.isUnlocked(s) && s.badges.add(a.name())) {
+                unlocked.add(a);
+            }
         }
+        return unlocked;
     }
 
     private UserStats get(long userId) {

@@ -3,7 +3,7 @@ package ru.artref;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import ru.artref.bot.BotLogic;
-import ru.artref.bot.BotResponse;
+import ru.artref.bot.IBotResponse;
 import ru.artref.room.Rooms;
 import ru.artref.source.LocalStorage;
 import ru.artref.stats.StatsService;
@@ -29,53 +29,88 @@ class BotLogicTest {
     @Test
     void testStartAndHelp() {
         BotLogic logic = createLogic();
-        assertEquals(BotResponse.Type.START_WITH_KEYBOARD, logic.handleMessage(1L, "/start").getType());
-        assertTrue(logic.handleMessage(1L, "/help").getText().contains("/room create"));
+        try {
+            assertInstanceOf(IBotResponse.StartResponse.class, logic.handleMessage(1L, "/start"));
+            IBotResponse help = logic.handleMessage(1L, "/help");
+            assertInstanceOf(IBotResponse.TextResponse.class, help);
+            assertTrue(((IBotResponse.TextResponse) help).text().contains("/room create"));
+        } finally {
+            logic.shutdown();
+        }
     }
 
     @Test
-    void testRooms() throws Exception {
+    void testRoomsAndStatus() throws Exception {
         BotLogic logic = createLogic();
-        Files.writeString(tempDir.resolve("portrait").resolve("1.jpg"), "img");
+        try {
+            Files.writeString(tempDir.resolve("portrait").resolve("1.jpg"), "img");
 
-        String code = logic.handleMessage(10L, "/room create").getText().replaceAll("(?s).*Код: (\\d{4}).*", "$1");
-        assertTrue(logic.handleMessage(20L, "/room join " + code).getText().contains("участников: 2"));
+            IBotResponse create = logic.handleMessage(10L, "@artist1", "/room create");
+            String code = ((IBotResponse.TextResponse) create).text().replaceAll("(?s).*Код: (\\d{4}).*", "$1");
 
-        BotResponse next = logic.handleMessage(10L, "/room next portrait");
-        assertEquals(BotResponse.Type.BROADCAST, next.getType());
-        assertEquals(2, next.getChatIds().size());
-        assertTrue(next.getPhoto().isFile());
+            IBotResponse join = logic.handleMessage(20L, "@artist2", "/room join " + code);
+            assertTrue(((IBotResponse.TextResponse) join).text().contains("участников: 2"));
+
+            IBotResponse next = logic.handleMessage(10L, "@artist1", "/room next portrait");
+            assertInstanceOf(IBotResponse.BroadcastPhotoResponse.class, next);
+            IBotResponse.BroadcastPhotoResponse broadcast = (IBotResponse.BroadcastPhotoResponse) next;
+            assertEquals(2, broadcast.chatIds().size());
+            assertNotNull(broadcast.photo());
+
+            IBotResponse statusResp = logic.handleMessage(10L, "@artist1", "/room status");
+            assertInstanceOf(IBotResponse.TextResponse.class, statusResp);
+            String statusText = ((IBotResponse.TextResponse) statusResp).text();
+            assertTrue(statusText.contains("Идёт рисование"));
+            assertTrue(statusText.contains("@artist1"));
+            assertTrue(statusText.contains("@artist2"));
+        } finally {
+            logic.shutdown();
+        }
     }
 
     @Test
     void testTimerAndArtSharing() throws Exception {
         BotLogic logic = createLogic();
-        Files.writeString(tempDir.resolve("portrait").resolve("1.jpg"), "img1");
+        try {
+            Files.writeString(tempDir.resolve("portrait").resolve("1.jpg"), "img1");
 
-        String code = logic.handleMessage(10L, "/room create").getText().replaceAll("(?s).*Код: (\\d{4}).*", "$1");
-        logic.handleMessage(20L, "/room join " + code);
+            IBotResponse create = logic.handleMessage(10L, "/room create");
+            String code = ((IBotResponse.TextResponse) create).text().replaceAll("(?s).*Код: (\\d{4}).*", "$1");
+            logic.handleMessage(20L, "/room join " + code);
 
-        BotResponse timerResp = logic.handleMessage(10L, "/room timer 3");
-        assertEquals(BotResponse.Type.BROADCAST_TEXT, timerResp.getType());
-        assertTrue(timerResp.getText().contains("3 мин"));
+            IBotResponse timerResp = logic.handleMessage(10L, "/room timer 3");
+            assertInstanceOf(IBotResponse.BroadcastTextResponse.class, timerResp);
+            assertTrue(((IBotResponse.BroadcastTextResponse) timerResp).text().contains("3 мин"));
 
-        BotResponse startResp = logic.handleMessage(10L, "/room next portrait");
-        assertEquals(BotResponse.Type.BROADCAST, startResp.getType());
+            IBotResponse startResp = logic.handleMessage(10L, "/room next portrait");
+            assertInstanceOf(IBotResponse.BroadcastPhotoResponse.class, startResp);
 
-        BotResponse earlyPhoto = logic.onPhoto(10L, "@user1", "file_1");
-        assertEquals(BotResponse.Type.TEXT, earlyPhoto.getType());
-        assertTrue(earlyPhoto.getText().contains("Время ещё идёт"));
+            IBotResponse earlyPhoto = logic.onPhoto(10L, "@user1", "file_1");
+            assertInstanceOf(IBotResponse.TextResponse.class, earlyPhoto);
+            assertTrue(((IBotResponse.TextResponse) earlyPhoto).text().contains("Время ещё идёт"));
+
+            logic.handleMessage(10L, "/room skip");
+            IBotResponse statsResp = logic.handleMessage(10L, "/stats");
+            assertTrue(((IBotResponse.TextResponse) statsResp).text().contains("Минут в комнатах: 0"));
+        } finally {
+            logic.shutdown();
+        }
     }
 
     @Test
     void testStatsAndBadges() throws Exception {
         BotLogic logic = createLogic();
-        Files.writeString(tempDir.resolve("pose").resolve("1.jpg"), "img1");
+        try {
+            Files.writeString(tempDir.resolve("pose").resolve("1.jpg"), "img1");
 
-        logic.handleMessage(1L, "/pose");
-        String statsText = logic.handleMessage(1L, "/stats").getText();
+            logic.handleMessage(1L, "/pose");
+            IBotResponse statsResp = logic.handleMessage(1L, "/stats");
+            String statsText = ((IBotResponse.TextResponse) statsResp).text();
 
-        assertTrue(statsText.contains("Всего референсов: 1"));
-        assertTrue(statsText.contains("Привет, я новенький"));
+            assertTrue(statsText.contains("Всего референсов: 1"));
+            assertTrue(statsText.contains("Привет, я новенький"));
+        } finally {
+            logic.shutdown();
+        }
     }
 }
